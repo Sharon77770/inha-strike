@@ -63,10 +63,17 @@ function calculatorBody(){
 const sampleRecords = {
  '김민준':[192,201,183], '이지원':[185,191,179], '박서연':[178,186,170], '정우진':[171,180,162], '최유진':[165,170,160]
 };
+const sampleRolls = {"183":[9,1,6,4,10,10,10,6,2,9,1,8,2,9,1,9,0],"178":[10,9,1,10,8,2,7,3,10,10,8,2,8,0,7,0],"171":[8,0,10,8,2,9,1,9,1,6,2,10,10,10,7,0],"180":[8,2,9,1,9,1,9,1,6,4,10,8,1,6,4,9,1,10,6,4],"186":[7,3,9,1,9,1,10,10,10,6,2,10,6,4,7,2],"179":[8,0,6,1,8,2,10,9,1,10,10,10,8,2,7,2],"170":[10,10,6,3,8,2,8,2,8,2,10,6,4,6,4,7,0],"191":[9,1,9,1,9,1,7,3,8,2,10,10,9,0,6,4,10,10,1],"192":[10,6,4,8,2,9,1,9,1,10,9,1,9,1,9,1,10,4,4],"201":[10,6,4,10,10,10,8,2,10,8,2,6,4,8,1],"165":[8,2,7,2,8,2,10,6,4,9,1,7,2,10,10,8,0],"185":[9,1,7,3,10,10,7,3,8,2,6,4,10,8,2,8,1],"160":[8,2,10,9,1,10,6,2,6,4,10,9,0,7,3,8,0],"162":[7,2,9,1,9,0,8,2,10,8,0,10,9,1,10,10,2,5]};
+function addSampleFrameDetails(record, name, index){
+ const score=(sampleRecords[name]||[])[index];
+ if(record.id!==index+1||record.date!==`2025-08-${String(20-index).padStart(2,'0')}`||record.score!==score||record.note!=='예시 기록'||record.frames||record.frameRolls)return record;
+ const game=calculateBowling(sampleRolls[score]);
+ return {...record,frames:game.frames.map(frame=>frame.cumulative),frameRolls:game.frames.map(frame=>frame.rolls)};
+}
 function getProfile(key){
  const isSample=key.startsWith('sample:'); const name=isSample?key.slice(7):key==='admin'?'관리자':key===ownKey()?user.name:(profiles[key]?.name||members[key.slice(7)]||'부원');
- const existing=profiles[key];if(existing)return {...existing,name:existing.name||name,records:Array.isArray(existing.records)?existing.records:[],tags:Array.isArray(existing.tags)?existing.tags:[]};
- return {name,photo:'',tags:[],records:isSample?(sampleRecords[name]||[]).map((score,i)=>({id:i+1,date:`2025-08-${String(20-i).padStart(2,'0')}`,score,note:'예시 기록'})):[]};
+ const existing=profiles[key];if(existing)return {...existing,name:existing.name||name,records:Array.isArray(existing.records)?(isSample?existing.records.map((record,i)=>addSampleFrameDetails(record,key.slice(7),i)):existing.records):[],tags:Array.isArray(existing.tags)?existing.tags:[]};
+ return {name,photo:'',tags:[],records:isSample?(sampleRecords[name]||[]).map((score,i)=>addSampleFrameDetails({id:i+1,date:`2025-08-${String(20-i).padStart(2,'0')}`,score,note:'예시 기록'},name,i)):[]};
 }
 function bowlingType(records){
  if(!records.length)return {code:'????',title:'아직은 미지의 볼러',description:'첫 게임을 기록하면 당신의 볼링 MBTI가 모습을 드러내요.'};
