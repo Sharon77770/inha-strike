@@ -118,7 +118,7 @@ function transitionTo(nextPage, section) {
  const overlay = document.createElement('div');
  overlay.className = 'lane-transition';
  overlay.setAttribute('aria-label', '화면을 이동하고 있습니다');
- overlay.innerHTML = `<div class="strike-scene" aria-hidden="true"><div class="strike-back"></div><div class="strike-lane"><div class="lane-boards"></div></div><div class="strike-pins">${Array.from({length:10},(_,i)=>`<span class="strike-pin pin-${i+1}"><i></i></span>`).join('')}</div><div class="strike-ball"><i></i><i></i><i></i></div><div class="strike-word">TEN-X</div></div><div class="transition-label">TEN-X <span>·</span> KEEP ROLLING</div>`;
+ overlay.innerHTML = `<div class="strike-scene" aria-hidden="true"><div class="strike-lane"><div class="lane-boards"></div></div><div class="strike-pins">${Array.from({length:10},(_,i)=>`<span class="strike-pin pin-${i+1}"><i></i></span>`).join('')}</div><div class="strike-ball"><i></i><i></i><i></i></div><div class="strike-word">TEN-X</div></div><div class="transition-label">TEN-X <span>·</span> KEEP ROLLING</div>`;
  document.body.appendChild(overlay);
  setTimeout(() => { page = nextPage; render(); if (section) document.getElementById(section)?.scrollIntoView(); }, 1350);
  setTimeout(() => overlay.classList.add('leaving'), 1900);
